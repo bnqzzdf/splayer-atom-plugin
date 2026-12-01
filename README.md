@@ -6,11 +6,11 @@
 | --- | --- | --- | --- |
 | [MusicBrainz Cover](plugins/musicbrainz-cover/README.md) | 无封面曲目的 MusicBrainz / Cover Art Archive 封面兜底 | 1 | 音源插件自动获得 network |
 | [Music Tools](plugins/music-tools/README.md) | 歌曲菜单中的 MusicBrainz、Discogs、YouTube、哔哩哔哩搜索与复制 | 2 | ui |
-| [Liner Notes](plugins/liner-notes/README.md) | 评论区的唱片档案、制作人员、实体扫描和维基百科背景 | 3 | 音源插件自动获得 network |
+| [Track Info](plugins/liner-notes/README.md) | 曲目档案、制作人员、实体扫描和维基百科背景 | 3 | 音源插件自动获得 network |
 
 ## 安装
 
-在 **Atom → 设置 → 插件管理 → 在线导入** 中粘贴所需插件的 raw 地址。三个插件可以同时启用。Liner Notes 的在线地址在脚本发布到 `main` 后生效。
+在 **Atom → 设置 → 插件管理 → 在线导入** 中粘贴所需插件的 raw 地址。三个插件可以同时启用。
 
 **MusicBrainz Cover：**
 
@@ -24,13 +24,13 @@ https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/music
 https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/music-tools/plugin.js
 ```
 
-**Liner Notes：**
+**Track Info：**
 
 ```text
 https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/liner-notes/plugin.js
 ```
 
-MusicBrainz Cover 在 Atom 加载无封面曲目时自动兜底，不扫描整个曲库，也不写入音频标签。它缓存的是封面 URL，图片仍需联网加载。Music Tools 安装后会出现在歌曲的上下文菜单中。Liner Notes 启用后可在歌曲评论的来源下拉中选择 **唱片内页**，需要支持 API level 3 的 Atom。
+MusicBrainz Cover 在 Atom 加载无封面曲目时自动兜底，不扫描整个曲库，也不写入音频标签。它缓存的是封面 URL，图片仍需联网加载。Music Tools 安装后会出现在歌曲的上下文菜单中。Track Info 启用后可在歌曲评论的来源下拉中选择 **曲目资料**，需要支持 API level 3 的 Atom。
 
 导入从 **Core 所在机器** 发起。`http://localhost` / `http://127.0.0.1` 仅适合 Core 本机调试；普通局域网 HTTP URL 不被宿主的安装接口接受。网页所在电脑的 localhost 与远端 Core 的 localhost 不是同一个地址。
 
@@ -55,7 +55,7 @@ $env:ATOM_URL = 'http://127.0.0.1:14558'
 node scripts/verify-host.mjs --install-from http://127.0.0.1:8765/ --liner-notes
 ```
 
-如果 Core 在远端，可按上述文件名把待验证的脚本复制到远端专用临时目录，并在远端启动仅绑定 loopback 的 HTTP 服务。默认验证 MusicBrainz Cover 和 Music Tools，添加 `--liner-notes` 单独验证唱片内页。`--install-from` 会安装或替换本次验证的插件，省略该参数时只验证已安装的插件。
+如果 Core 在远端，可按上述文件名把待验证的脚本复制到远端专用临时目录，并在远端启动仅绑定 loopback 的 HTTP 服务。默认验证 MusicBrainz Cover 和 Music Tools，添加 `--liner-notes` 单独验证曲目资料。`--install-from` 会安装或替换本次验证的插件，省略该参数时只验证已安装的插件。
 
 ```powershell
 $env:ATOM_URL = 'http://你的-Core-主机:14558'
@@ -63,7 +63,7 @@ npm run verify
 npm run verify -- --liner-notes
 ```
 
-验证脚本通过现有 `/api/plugins/*` 接口检查菜单和封面匹配，通过 `/api/comments/*` 检查唱片内页的来源和两个标签页。报告写入 `artifacts/host-verification.json`。首次在线验证封面和唱片内页时，Core 需要能访问公共服务。
+验证脚本通过现有 `/api/plugins/*` 接口检查菜单和封面匹配，通过 `/api/comments/*` 检查曲目资料的来源和两个标签页。报告写入 `artifacts/host-verification.json`。首次在线验证封面和曲目资料时，Core 需要能访问公共服务。
 
 `node scripts/probe-services.mjs` 可单独诊断公共服务连通性和插件候选；它使用文档形状的 `splayer` 测试适配器，不代表真实 Core 的匹配结果。实际验收使用 `verify-host.mjs`。
 
@@ -75,7 +75,7 @@ npm run verify -- --liner-notes
 
 早期本地测试版没有声明更新地址，需要先使用上面的公开 URL 重新导入一次，后续即可检查更新。
 
-维护时保持 `@updateUrl` 指向稳定的脚本地址。发布新版递增 `@version`、按需修改 `@changelog`，保持 `@id`、`@type` 不变。发布封面或唱片内页插件新版时，同步更新各自的 User-Agent 版本。
+维护时保持 `@updateUrl` 指向稳定的脚本地址。发布新版递增 `@version`、按需修改 `@changelog`，保持 `@id`、`@type` 不变。发布封面或曲目资料插件新版时，同步更新各自的 User-Agent 版本。
 
 ## API 和服务依据
 

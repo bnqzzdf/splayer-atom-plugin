@@ -1,20 +1,20 @@
 /**
- * @name        Liner Notes
+ * @name        Track Info
  * @id          atom.liner-notes
- * @version     1.0.0
- * @description 唱片内页评论源：展示 MusicBrainz 制作人员、发行档案、Cover Art Archive 实体图鉴与 Wikipedia 背景故事。
+ * @version     1.0.1
+ * @description 曲目资料：汇集 MusicBrainz 制作人员、发行档案、Cover Art Archive 实体图鉴与 Wikipedia 背景故事。
  * @type        source
  * @apiLevel    3
  * @author      bnqzzdf
  * @homepage    https://github.com/bnqzzdf/splayer-atom-plugin
  * @updateUrl   https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/liner-notes/plugin.js
- * @changelog   初版发布：支持 MusicBrainz 演职员表、发行档案、CAA 实体图鉴与 Wikipedia 背景故事。
+ * @changelog   将插件和来源显示名更新为曲目资料。
  */
 (() => {
   "use strict";
 
   // Keep a reachable maintainer contact in this header before distributing a fork.
-  const USER_AGENT = "SPlayerAtomLinerNotes/1.0.0 (https://github.com/bnqzzdf/splayer-atom-plugin/issues)";
+  const USER_AGENT = "SPlayerAtomTrackInfo/1.0.1 (https://github.com/bnqzzdf/splayer-atom-plugin/issues)";
   const SOURCE = "liner-notes";
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const QID = /^Q\d+$/;
@@ -33,7 +33,7 @@
   const clean = (value) => typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
   const keyOf = (value) => clean(value).normalize("NFKC").toLowerCase();
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const warn = (message) => splayer.log.warn(`Liner Notes: ${message}`);
+  const warn = (message) => splayer.log.warn(`Track Info: ${message}`);
 
   const boundedSet = (map, key, value, limit) => {
     map.delete(key);
@@ -608,7 +608,7 @@
   splayer.register({
     sources: {
       [SOURCE]: {
-        name: text("唱片内页", "Liner Notes"),
+        name: text("曲目资料", "Track Info"),
         actions: ["musicSearch", "musicComment"],
       },
     },

@@ -32,11 +32,11 @@ function load(request = async () => { throw new Error("unexpected network"); }, 
 
 test("registers liner-notes source with musicSearch and musicComment and respects locale", () => {
   const zh = load(undefined, { locale: "zh-CN" });
-  assert.equal(zh.registration.sources["liner-notes"].name, "唱片内页");
+  assert.equal(zh.registration.sources["liner-notes"].name, "曲目资料");
   assert.deepEqual(asJson(zh.registration.sources["liner-notes"].actions), ["musicSearch", "musicComment"]);
 
   const en = load(undefined, { locale: "en-US" });
-  assert.equal(en.registration.sources["liner-notes"].name, "Liner Notes");
+  assert.equal(en.registration.sources["liner-notes"].name, "Track Info");
 });
 
 test("musicSearch returns host matching fields and forwards the selected release", async () => {
