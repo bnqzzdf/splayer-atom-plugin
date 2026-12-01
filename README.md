@@ -30,7 +30,7 @@ https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/music
 https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/liner-notes/plugin.js
 ```
 
-MusicBrainz Cover 在 Atom 加载无封面曲目时自动兜底，不扫描整个曲库，也不写入音频标签。它缓存的是封面 URL，图片仍需联网加载。Music Tools 安装后会出现在歌曲的上下文菜单中。Track Info 启用后可在歌曲评论的来源下拉中选择 **曲目资料**，需要支持 API level 3 的 Atom。
+MusicBrainz Cover 在 Atom 加载无封面曲目时自动兜底，不扫描整个曲库，也不写入音频标签。它缓存的是封面 URL，图片仍需联网加载。Music Tools 安装后会出现在歌曲的上下文菜单中。Track Info 需要 Atom 插件 API level 3。使用入口见 [曲目资料说明](plugins/liner-notes/README.md)。
 
 导入从 **Core 所在机器** 发起。`http://localhost` / `http://127.0.0.1` 仅适合 Core 本机调试；普通局域网 HTTP URL 不被宿主的安装接口接受。网页所在电脑的 localhost 与远端 Core 的 localhost 不是同一个地址。
 

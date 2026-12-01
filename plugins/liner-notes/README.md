@@ -2,12 +2,12 @@
 
 `@id atom.liner-notes` · `@type source` · `@apiLevel 3`
 
-在支持快捷入口的 Atom 中，打开全屏播放器。当前歌曲有资料时，专辑名旁会出现 **曲目资料** 图标。也可以打开歌曲评论，在来源下拉中选择 **曲目资料**。宿主用 `musicSearch` 匹配 MusicBrainz 录音，再用 `musicComment` 加载资料。
+在支持独立资料面板的 Atom 中，当前歌曲有资料时，全屏播放器的专辑名旁会出现 **曲目资料** 图标。较早的 Atom 界面可从歌曲评论的来源下拉中选择 **曲目资料**。宿主用 `musicSearch` 匹配 MusicBrainz 录音，再用 `musicComment` 加载资料。
 
-| 评论标签 | 内容 |
+| 资料标签 | 内容 |
 | --- | --- |
-| 热门 | 曲目或专辑的 Wikipedia 摘要、MusicBrainz 唱片档案和制作人员、Cover Art Archive 实体扫描 |
-| 最新 | MusicBrainz 录音关联的发行版，按已知发行日期从新到旧排列 |
+| 概览 | 曲目或专辑的 Wikipedia 摘要、MusicBrainz 唱片档案和制作人员、Cover Art Archive 实体扫描 |
+| 发行版本 | MusicBrainz 录音关联的发行版，按已知发行日期从新到旧排列 |
 
 Wikipedia 摘要使用录音及其关联作品的词条链接。缺少曲目词条链接时，会查找专辑词条。通过 Wikidata 查找词条时优先使用界面语言，在中文和英文之间回退。实体扫描最多展示六张，优先使用封底、盘面或内页。
 
