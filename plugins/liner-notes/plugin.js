@@ -1,23 +1,24 @@
 /**
  * @name        Track Info
  * @id          atom.liner-notes
- * @version     1.0.1
+ * @version     1.0.2
  * @description 曲目资料：汇集 MusicBrainz 制作人员、发行档案、Cover Art Archive 实体图鉴与 Wikipedia 背景故事。
  * @type        source
  * @apiLevel    3
  * @author      bnqzzdf
  * @homepage    https://github.com/bnqzzdf/splayer-atom-plugin
  * @updateUrl   https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/liner-notes/plugin.js
- * @changelog   将插件和来源显示名更新为曲目资料。
+ * @changelog   缩小带混音、重制或录制版本标记的搜索范围，减少 MusicBrainz 请求失败。
  */
 (() => {
   "use strict";
 
   // Keep a reachable maintainer contact in this header before distributing a fork.
-  const USER_AGENT = "SPlayerAtomTrackInfo/1.0.1 (https://github.com/bnqzzdf/splayer-atom-plugin/issues)";
+  const USER_AGENT = "SPlayerAtomTrackInfo/1.0.2 (https://github.com/bnqzzdf/splayer-atom-plugin/issues)";
   const SOURCE = "liner-notes";
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const QID = /^Q\d+$/;
+  const VERSION_LABEL = /\b(?:mix|remaster(?:ed)?|take|edit|demo)\b/i;
   const zh = /^zh\b/i.test(splayer.locale || "zh-CN");
   const text = (cn, en) => zh ? cn : en;
 
@@ -166,8 +167,10 @@
     const pageNo = Math.min(10, Math.max(1, Math.floor(Number(page) || 1)));
     const query = searchQuery(keyword);
     if (!query) return { list: [] };
-    // Host comments matcher passes limit=20; always query 100 recordings so remixes don't crowd out originals.
-    const count = 100;
+    const versioned = [...keyword.normalize("NFKC").matchAll(/\(([^()]*)\)|\[([^\[\]]*)\]/g)]
+      .some(([, parenthesized, bracketed]) => VERSION_LABEL.test(parenthesized ?? bracketed));
+    // Unqualified titles need a wider search so remixes do not crowd out the original.
+    const count = versioned ? 20 : 100;
     const key = `${query}:${pageNo}:${count}`;
     const hit = cached(searchCache, key);
     if (hit !== undefined) return { list: hit };
@@ -176,7 +179,7 @@
       url.searchParams.set("query", query);
       url.searchParams.set("fmt", "json");
       url.searchParams.set("limit", String(count));
-      url.searchParams.set("offset", String((pageNo - 1) * count));
+      if (pageNo > 1) url.searchParams.set("offset", String((pageNo - 1) * count));
       const response = await mbRequest(url.toString(), 7000, 4500);
       if (response.status !== 200 || !Array.isArray(response.body?.recordings)) {
         if (response.status) warn(`search unavailable (HTTP ${response.status})`);

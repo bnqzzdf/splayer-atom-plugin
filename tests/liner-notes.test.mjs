@@ -61,6 +61,23 @@ test("musicSearch returns host matching fields and forwards the selected release
   }]);
 });
 
+test("a versioned title uses a smaller first page and preserves the mix name", async () => {
+  const title = "Come Together (2019 Mix)";
+  const { handlers } = load(async (url) => {
+    const search = new URL(url).searchParams;
+    assert.equal(search.get("limit"), "20");
+    assert.equal(search.has("offset"), false);
+    assert.match(search.get("query"), /recording:"2019"/);
+    assert.match(search.get("query"), /recording:"Mix"/);
+    return { status: 200, body: { recordings: [{
+      id: id(1), title, length: 259000, "artist-credit": [{ name: "The Beatles" }],
+      releases: [{ id: id(2), title: "Abbey Road" }],
+    }] } };
+  });
+  const result = await handlers.get("musicSearch")({ source: "liner-notes", keyword: `${title} The Beatles` });
+  assert.equal(result.list[0]?.name, title);
+});
+
 test("musicComment merges concurrent hot/new requests, fetches Wikipedia + Credits + CAA art, and caches persistently", async () => {
   const calls = [];
   const storage = new Map();
