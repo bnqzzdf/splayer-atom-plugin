@@ -80,7 +80,13 @@ test("a versioned title uses a smaller first page and preserves the mix name", a
 
 test("musicComment merges concurrent hot/new requests, fetches Wikipedia + Credits + CAA art, and caches persistently", async () => {
   const calls = [];
-  const storage = new Map();
+  const truncatedCard = { id: null, userName: null, text: null };
+  const storage = new Map([
+    ["notes-v1", [[`zh:${id(1)}:${id(2)}`, {
+      expires: Date.now() + 3600000,
+      value: { hot: [truncatedCard], new: [truncatedCard] },
+    }]]],
+  ]);
   const request = async (url) => {
     calls.push(url);
     if (url.includes("/ws/2/recording/")) {
@@ -187,9 +193,12 @@ test("musicComment merges concurrent hot/new requests, fetches Wikipedia + Credi
 
   // Reload plugin and verify persistent cache avoids network calls.
   await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(typeof storage.get("notes-v1"), "string");
   const second = load(request, { storage, locale: "zh-CN" });
   const cachedHot = await second.handlers.get("musicComment")({ source: "liner-notes", musicInfo, type: "hot" });
-  assert.equal(cachedHot.total, 4);
+  const cachedNew = await second.handlers.get("musicComment")({ source: "liner-notes", musicInfo, type: "new" });
+  assert.deepEqual(asJson(cachedHot), asJson(hotRes));
+  assert.deepEqual(asJson(cachedNew), asJson(newRes));
   assert.equal(calls.length, 4);
 });
 

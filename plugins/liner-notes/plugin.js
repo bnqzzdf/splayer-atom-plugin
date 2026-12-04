@@ -1,20 +1,20 @@
 /**
  * @name        Track Info
  * @id          atom.liner-notes
- * @version     1.0.2
+ * @version     1.0.3
  * @description 曲目资料：汇集 MusicBrainz 制作人员、发行档案、Cover Art Archive 实体图鉴与 Wikipedia 背景故事。
  * @type        source
  * @apiLevel    3
  * @author      bnqzzdf
  * @homepage    https://github.com/bnqzzdf/splayer-atom-plugin
  * @updateUrl   https://raw.githubusercontent.com/bnqzzdf/splayer-atom-plugin/main/plugins/liner-notes/plugin.js
- * @changelog   缩小带混音、重制或录制版本标记的搜索范围，减少 MusicBrainz 请求失败。
+ * @changelog   修复读回缓存后曲目资料显示空白的问题，自动重新获取受影响的资料。
  */
 (() => {
   "use strict";
 
   // Keep a reachable maintainer contact in this header before distributing a fork.
-  const USER_AGENT = "SPlayerAtomTrackInfo/1.0.2 (https://github.com/bnqzzdf/splayer-atom-plugin/issues)";
+  const USER_AGENT = "SPlayerAtomTrackInfo/1.0.3 (https://github.com/bnqzzdf/splayer-atom-plugin/issues)";
   const SOURCE = "liner-notes";
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const QID = /^Q\d+$/;
@@ -206,7 +206,9 @@
 
   const loadNotesCache = () => hydrate || (hydrate = (async () => {
     try {
-      const entries = await splayer.storage.get("notes-v1");
+      const stored = await splayer.storage.get("notes-v1");
+      if (typeof stored !== "string") return;
+      const entries = JSON.parse(stored);
       if (!Array.isArray(entries)) return;
       for (const entry of entries.slice(-64)) {
         if (!Array.isArray(entry) || typeof entry[0] !== "string") continue;
@@ -220,7 +222,8 @@
   })());
   const saveNotesCache = (key, value, ttlMs) => {
     boundedSet(notesCache, key, { value, expires: Date.now() + ttlMs }, 64);
-    persist = persist.catch(() => {}).then(() => splayer.storage.set("notes-v1", [...notesCache]))
+    // Atom 会截断存储调用中过深的字段，以 JSON 文本保存完整条目。
+    persist = persist.catch(() => {}).then(() => splayer.storage.set("notes-v1", JSON.stringify([...notesCache])))
       .catch(() => warn("notes cache could not be saved"));
   };
 
